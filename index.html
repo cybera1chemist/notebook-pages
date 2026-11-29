@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>笔记残页</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="notebook" aria-label="炼金术师笔记">
+      <section class="page" id="notebook-page" data-page="1" aria-label="笔记第 1 页">
+        <div class="page-content" id="page-content"></div>
+        <nav class="pager" aria-label="笔记翻页">
+          <span class="pager-count" id="page-count" aria-live="polite">1/2</span>
+        </nav>
+      </section>
+      <button
+        class="page-turn page-turn--previous"
+        id="previous-page"
+        type="button"
+        aria-label="上一页"
+        hidden
+      >
+        <span class="triangle" aria-hidden="true"></span>
+      </button>
+      <button
+        class="page-turn page-turn--next"
+        id="next-page"
+        type="button"
+        aria-label="下一页"
+      >
+        <span class="triangle" aria-hidden="true"></span>
+      </button>
+    </main>
+
+    <dialog class="translation-dialog" id="translation-dialog" aria-labelledby="dialog-title">
+      <form class="translation-form" id="translation-form">
+        <label id="dialog-title" for="translation-input">添加这个符号的译文</label>
+        <input id="translation-input" name="translation" type="text" autocomplete="off" required>
+        <p class="dialog-error" id="translation-error" aria-live="assertive"></p>
+        <div class="dialog-actions">
+          <button id="cancel-translation" type="button">取消</button>
+          <button type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <p class="status-message" id="status-message" aria-live="polite"></p>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
