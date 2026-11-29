@@ -52,6 +52,36 @@
       </main>
     </div>
 
+    <div class="validation-control" id="validation-control">
+      <button
+        class="validation-button"
+        id="validate-button"
+        type="button"
+        aria-describedby="validation-tooltip"
+        disabled
+      >
+        验证
+      </button>
+      <div class="validation-tooltip" id="validation-tooltip" role="tooltip" hidden></div>
+    </div>
+
+    <dialog
+      class="validation-dialog"
+      id="validation-dialog"
+      aria-labelledby="validation-title"
+    >
+      <section id="validation-progress-view">
+        <h2 id="validation-title">正在自动检测</h2>
+        <p>正在检测破译是否正确，请稍候。</p>
+        <progress id="validation-progress" max="100" value="0">0%</progress>
+      </section>
+      <section id="validation-result-view" hidden>
+        <h2 id="validation-result-title"></h2>
+        <p id="validation-result-message"></p>
+        <button id="validation-result-action" type="button"></button>
+      </section>
+    </dialog>
+
     <dialog class="translation-dialog" id="translation-dialog" aria-labelledby="dialog-title">
       <form class="translation-form" id="translation-form">
         <label id="dialog-title" for="translation-input">添加这个符号的译文</label>
@@ -65,6 +95,7 @@
     </dialog>
     <p class="status-message" id="status-message" aria-live="polite"></p>
 
+    <script src="database.js" defer></script>
     <script src="script.js" defer></script>
   </body>
 </html>

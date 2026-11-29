@@ -100,7 +100,7 @@ body {
   width: min(66.6667vh, 100%);
   height: 100%;
   container-type: inline-size;
-  overflow: hidden;
+  overflow: visible;
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -281,6 +281,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+.symbol--chinese-translation {
+  font-size: 0.7em;
+  line-height: 1.3;
+}
+
 .symbol.is-highlighted {
   -webkit-text-stroke: 1px #fff;
   text-shadow: 0 0 2px #fff, 0 0 5px #fff;
@@ -348,8 +353,112 @@ body {
 }
 
 .page-turn img {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.validation-control {
+  position: fixed;
+  z-index: 5;
+  right: 1.5rem;
+  bottom: 1.5rem;
+}
+
+.validation-button {
+  min-width: 5.5rem;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid #80613d;
+  border-radius: 0.3rem;
+  background: #75502b;
+  color: #fffaf1;
+  font: 600 1rem/1.3 system-ui, sans-serif;
+}
+
+.validation-button:disabled {
+  background: #b8a58d;
+  color: #fffaf1;
+  cursor: default;
+}
+
+.validation-button:not(:disabled) {
+  cursor: pointer;
+}
+
+.validation-button:not(:disabled):hover {
+  background: #624121;
+}
+
+.validation-tooltip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.55rem);
+  display: none;
+  width: max-content;
+  max-width: min(22rem, 80vw);
+  max-height: 40vh;
+  overflow: auto;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #8a6236;
+  border-radius: 0.3rem;
+  background: #fff8e9;
+  color: #20170f;
+  box-shadow: 0 0.5rem 1.5rem #0002;
+  font: 0.9rem/1.45 system-ui, sans-serif;
+}
+
+.validation-tooltip[hidden] {
+  display: none;
+}
+
+.validation-control:hover .validation-tooltip:not([hidden]),
+.validation-control:focus-within .validation-tooltip:not([hidden]) {
+  display: block;
+}
+
+.validation-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 1px solid #8a6236;
+  border-radius: 0.4rem;
+  background: #fff8e9;
+  color: #20170f;
+  box-shadow: 0 1rem 3rem #0008;
+  font: 1rem/1.5 system-ui, sans-serif;
+  text-align: center;
+}
+
+.validation-dialog::backdrop {
+  background: #160f08a8;
+}
+
+.validation-dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.validation-dialog p {
+  margin: 0 0 1rem;
+}
+
+.validation-dialog progress {
+  display: block;
+  width: 100%;
+  height: 0.85rem;
+  accent-color: #75502b;
+}
+
+.validation-dialog button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #80613d;
+  border-radius: 0.25rem;
+  background: #75502b;
+  color: #fffaf1;
+  font: inherit;
+  cursor: pointer;
+}
+
+.validation-dialog [hidden] {
+  display: none;
 }
 
 .translation-dialog {
@@ -427,7 +536,7 @@ body {
   position: fixed;
   z-index: 4;
   right: 1rem;
-  bottom: 1rem;
+  bottom: 5rem;
   width: auto;
   height: auto;
   padding: 0.5rem 0.75rem;

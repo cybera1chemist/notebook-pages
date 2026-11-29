@@ -11,6 +11,15 @@ const cancelTranslationButton = document.querySelector("#cancel-translation");
 const statusMessage = document.querySelector("#status-message");
 const helpToggle = document.querySelector("#help-toggle");
 const helpContent = document.querySelector("#help-content");
+const validateButton = document.querySelector("#validate-button");
+const validationTooltip = document.querySelector("#validation-tooltip");
+const validationDialog = document.querySelector("#validation-dialog");
+const validationProgressView = document.querySelector("#validation-progress-view");
+const validationProgress = document.querySelector("#validation-progress");
+const validationResultView = document.querySelector("#validation-result-view");
+const validationResultTitle = document.querySelector("#validation-result-title");
+const validationResultMessage = document.querySelector("#validation-result-message");
+const validationResultAction = document.querySelector("#validation-result-action");
 const translationsStorageKey = "palandu-notebook-translations";
 const pages = [
   [
@@ -68,6 +77,8 @@ let editingSymbol = null;
 let translatedView = false;
 let translations = Object.create(null);
 let statusTimeout;
+let validationTimeout = null;
+let validationFrame = null;
 
 function showStatus(message, persistent = false) {
   statusMessage.textContent = message;
@@ -113,6 +124,44 @@ function splitSymbols(text) {
   return symbols;
 }
 
+const notebookSymbols = new Set(
+  pages.flatMap((page) => page.flatMap((block) =>
+    block.lines.flatMap((line) => splitSymbols(line))
+  )).filter((symbol) => !/\s/u.test(symbol))
+);
+
+function updateValidationControl() {
+  const missingSymbols = Array.from(notebookSymbols).filter((symbol) =>
+    typeof translations[symbol] !== "string" || !translations[symbol].trim()
+  );
+  validateButton.disabled = missingSymbols.length > 0;
+  validationTooltip.textContent = missingSymbols.length
+    ? `还有这些符号未破译：${missingSymbols.join("、")}`
+    : "";
+  validationTooltip.hidden = missingSymbols.length === 0;
+}
+
+function findIncorrectTranslations() {
+  const cipherByPlaintext = window.PalanduDatabase
+    && window.PalanduDatabase.cipherByPlaintext;
+  if (!(cipherByPlaintext instanceof Map)) {
+    throw new TypeError("Cipher database is unavailable.");
+  }
+
+  const knownSymbols = new Set(cipherByPlaintext.values());
+  const unmappedSymbols = Array.from(notebookSymbols).filter(
+    (symbol) => !knownSymbols.has(symbol)
+  );
+  if (unmappedSymbols.length > 0) {
+    throw new Error(`Cipher database has no entries for: ${unmappedSymbols.join(", ")}`);
+  }
+
+  return Array.from(notebookSymbols).filter((symbol) => {
+    const answer = translations[symbol].trim().normalize("NFC").toLowerCase();
+    return cipherByPlaintext.get(answer) !== symbol;
+  });
+}
+
 function renderLine(text, parent, index) {
   const line = document.createElement("div");
   line.className = `note-line note-line--${index + 1}`;
@@ -128,10 +177,17 @@ function renderLine(text, parent, index) {
     token.type = "button";
     token.dataset.symbol = symbol;
     token.setAttribute("aria-label", `符号 ${symbol}，点击添加或修改译文`);
-    token.textContent = translatedView && translations[symbol]
-      ? translations[symbol]
-      : symbol;
-    if (translations[symbol]) {
+    const translation = translations[symbol];
+    const isShowingTranslation = translatedView && Boolean(translation);
+    token.textContent = isShowingTranslation ? translation : symbol;
+    if (
+      isShowingTranslation
+      && typeof translation === "string"
+      && /\p{Script=Han}/u.test(translation)
+    ) {
+      token.classList.add("symbol--chinese-translation");
+    }
+    if (translations[symbol] && !translatedView) {
       token.dataset.tooltip = translations[symbol];
     }
     line.append(token);
@@ -156,6 +212,7 @@ function renderPage() {
   }
 
   updateHighlights();
+  updateValidationControl();
 }
 
 function updateHighlights() {
@@ -184,24 +241,24 @@ pageContent.addEventListener("pointerover", (event) => {
   }
 });
 
-pageContent.addEventListener("pointerleave", () => {
-  activeSymbol = null;
+pageContent.addEventListener("pointerout", (event) => {
+  const token = event.target.closest(".symbol");
+  if (!token || !pageContent.contains(token)) {
+    return;
+  }
+
+  const relatedToken = event.relatedTarget instanceof Element
+    ? event.relatedTarget.closest(".symbol")
+    : null;
+  activeSymbol = relatedToken && pageContent.contains(relatedToken)
+    ? relatedToken.dataset.symbol
+    : null;
   updateHighlights();
 });
 
-pageContent.addEventListener("focusin", (event) => {
-  const token = event.target.closest(".symbol");
-  if (token) {
-    activeSymbol = token.dataset.symbol;
-    updateHighlights();
-  }
-});
-
-pageContent.addEventListener("focusout", (event) => {
-  if (!pageContent.contains(event.relatedTarget)) {
-    activeSymbol = null;
-    updateHighlights();
-  }
+pageContent.addEventListener("pointerleave", () => {
+  activeSymbol = null;
+  updateHighlights();
 });
 
 pageContent.addEventListener("click", (event) => {
@@ -241,7 +298,6 @@ translationForm.addEventListener("submit", (event) => {
   }
 
   translations = updatedTranslations;
-  showStatus("译文已保存。");
   translationDialog.close();
   renderPage();
 });
@@ -257,6 +313,76 @@ helpToggle.addEventListener("click", () => {
   helpContent.hidden = isOpen;
 });
 
+function showValidationResult(incorrectSymbols) {
+  validationProgressView.hidden = true;
+  validationResultView.hidden = false;
+
+  if (incorrectSymbols.length === 0) {
+    validationResultTitle.textContent = "破译完全正确！";
+    validationResultMessage.textContent = "所有符号都已正确破译。";
+    validationResultAction.textContent = "继续";
+  } else {
+    validationResultTitle.textContent = "破译有错误";
+    validationResultMessage.textContent = "请修改译文后重新验证。";
+    validationResultAction.textContent = "返回修改";
+  }
+}
+
+function clearValidationProgress() {
+  if (validationTimeout !== null) {
+    window.clearTimeout(validationTimeout);
+    validationTimeout = null;
+  }
+  if (validationFrame !== null) {
+    window.cancelAnimationFrame(validationFrame);
+    validationFrame = null;
+  }
+}
+
+function updateValidationProgress(startTime) {
+  const elapsed = window.performance.now() - startTime;
+  validationProgress.value = Math.min((elapsed / 2500) * 100, 100);
+  if (elapsed < 2500 && validationDialog.open) {
+    validationFrame = window.requestAnimationFrame(() => {
+      updateValidationProgress(startTime);
+    });
+  } else {
+    validationFrame = null;
+  }
+}
+
+validateButton.addEventListener("click", () => {
+  let incorrectSymbols;
+  try {
+    incorrectSymbols = findIncorrectTranslations();
+  } catch (error) {
+    showStatus("无法验证译文，请检查解密词库。", true);
+    console.error("Could not validate notebook translations.", error);
+    return;
+  }
+
+  validationProgress.value = 0;
+  validationProgressView.hidden = false;
+  validationResultView.hidden = true;
+  validationDialog.showModal();
+
+  const startTime = window.performance.now();
+  validationFrame = window.requestAnimationFrame(() => {
+    updateValidationProgress(startTime);
+  });
+  validationTimeout = window.setTimeout(() => {
+    clearValidationProgress();
+    validationProgress.value = 100;
+    showValidationResult(incorrectSymbols);
+  }, 2500);
+});
+
+validationResultAction.addEventListener("click", () => {
+  validationDialog.close();
+});
+
+validationDialog.addEventListener("close", clearValidationProgress);
+
 previousButton.addEventListener("click", () => setPage(currentPage - 1));
 nextButton.addEventListener("click", () => setPage(currentPage + 1));
 
@@ -271,7 +397,6 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     translatedView = !translatedView;
     renderPage();
-    showStatus(translatedView ? "译文视图" : "原文视图");
   }
 });
 
