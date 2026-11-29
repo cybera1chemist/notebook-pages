@@ -8,31 +8,49 @@
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <main class="notebook" aria-label="炼金术师笔记">
-      <section class="page" id="notebook-page" data-page="1" aria-label="笔记第 1 页">
-        <div class="page-content" id="page-content"></div>
-        <nav class="pager" aria-label="笔记翻页">
-          <span class="pager-count" id="page-count" aria-live="polite">1/2</span>
-        </nav>
-      </section>
-      <button
-        class="page-turn page-turn--previous"
-        id="previous-page"
-        type="button"
-        aria-label="上一页"
-        hidden
-      >
-        <span class="triangle" aria-hidden="true"></span>
-      </button>
-      <button
-        class="page-turn page-turn--next"
-        id="next-page"
-        type="button"
-        aria-label="下一页"
-      >
-        <span class="triangle" aria-hidden="true"></span>
-      </button>
-    </main>
+    <div class="workspace" id="workspace">
+      <aside class="help-area" id="help-area">
+        <button
+          class="help-toggle"
+          id="help-toggle"
+          type="button"
+          aria-label="显示操作提示"
+          aria-controls="help-content"
+          aria-expanded="false"
+        >
+          <img src="svg/circle-question-mark.svg" alt="">
+        </button>
+        <div class="help-content" id="help-content" hidden>
+          <p>按 TAB 键可切换译文/密文视图</p>
+        </div>
+      </aside>
+
+      <main class="notebook" aria-label="炼金术师笔记">
+        <section class="page" id="notebook-page" data-page="1" aria-label="笔记第 1 页">
+          <div class="page-content" id="page-content"></div>
+          <nav class="pager" aria-label="笔记翻页">
+            <span class="pager-count" id="page-count" aria-live="polite">1/2</span>
+          </nav>
+        </section>
+        <button
+          class="page-turn page-turn--previous"
+          id="previous-page"
+          type="button"
+          aria-label="上一页"
+          hidden
+        >
+          <img src="svg/arrow-big-left.svg" alt="">
+        </button>
+        <button
+          class="page-turn page-turn--next"
+          id="next-page"
+          type="button"
+          aria-label="下一页"
+        >
+          <img src="svg/arrow-big-right.svg" alt="">
+        </button>
+      </main>
+    </div>
 
     <dialog class="translation-dialog" id="translation-dialog" aria-labelledby="dialog-title">
       <form class="translation-form" id="translation-form">

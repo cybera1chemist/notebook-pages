@@ -9,6 +9,8 @@ const translationInput = document.querySelector("#translation-input");
 const translationError = document.querySelector("#translation-error");
 const cancelTranslationButton = document.querySelector("#cancel-translation");
 const statusMessage = document.querySelector("#status-message");
+const helpToggle = document.querySelector("#help-toggle");
+const helpContent = document.querySelector("#help-content");
 const translationsStorageKey = "palandu-notebook-translations";
 const pages = [
   [
@@ -246,6 +248,13 @@ translationForm.addEventListener("submit", (event) => {
 
 cancelTranslationButton.addEventListener("click", () => {
   translationDialog.close();
+});
+
+helpToggle.addEventListener("click", () => {
+  const isOpen = helpToggle.getAttribute("aria-expanded") === "true";
+  helpToggle.setAttribute("aria-expanded", String(!isOpen));
+  helpToggle.setAttribute("aria-label", isOpen ? "显示操作提示" : "隐藏操作提示");
+  helpContent.hidden = isOpen;
 });
 
 previousButton.addEventListener("click", () => setPage(currentPage - 1));

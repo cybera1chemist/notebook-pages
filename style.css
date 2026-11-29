@@ -20,20 +20,85 @@ body {
   background: #fff;
 }
 
-.notebook {
+.workspace {
   position: relative;
   display: grid;
   width: 100%;
   height: 100vh;
   height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.help-area {
+  position: fixed;
+  z-index: 5;
+  top: 1rem;
+  left: 1rem;
+  width: min(18rem, max(0px, calc((100vw - min(66.6667vh, 100vw)) / 2 - 2rem)));
+}
+
+.help-toggle {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
   place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.help-toggle img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.help-toggle:hover img {
+  opacity: 0.68;
+}
+
+.help-toggle:focus-visible {
+  outline: 2px solid #80613d;
+  outline-offset: 2px;
+}
+
+.help-content {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #8a6236;
+  border-radius: 0.35rem;
+  background: #fff8e9;
+  color: #20170f;
+  box-shadow: 0 0.5rem 1.5rem #0002;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.help-content[hidden] {
+  display: none;
+}
+
+.help-content p {
+  margin: 0;
+}
+
+.notebook {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  grid-row: 1;
+  grid-column: 1;
 }
 
 .page {
   position: relative;
-  width: min(66.6667vh, 100vw);
-  height: 100vh;
-  height: 100dvh;
+  width: min(66.6667vh, 100%);
+  height: 100%;
   container-type: inline-size;
   overflow: hidden;
   background-position: center;
@@ -271,30 +336,20 @@ body {
 }
 
 .page-turn--previous {
-  left: max(1rem, calc((100% - min(66.6667vh, 100vw)) / 2 - 4.25rem));
+  left: max(1rem, calc((100% - min(66.6667vh, 100%)) / 2 - 4.25rem));
 }
 
 .page-turn--next {
-  right: max(1rem, calc((100% - min(66.6667vh, 100vw)) / 2 - 4.25rem));
+  right: max(1rem, calc((100% - min(66.6667vh, 100%)) / 2 - 4.25rem));
 }
 
 .page-turn[hidden] {
   display: none;
 }
 
-.triangle {
-  width: 0;
-  height: 0;
-  border-top: 1.1rem solid transparent;
-  border-bottom: 1.1rem solid transparent;
-}
-
-.page-turn--previous .triangle {
-  border-right: 1.55rem solid currentColor;
-}
-
-.page-turn--next .triangle {
-  border-left: 1.55rem solid currentColor;
+.page-turn img {
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
 .translation-dialog {
