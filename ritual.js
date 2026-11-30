@@ -1,20 +1,24 @@
 const recordButton = document.querySelector("#record-button");
 const recordButtonLabel = document.querySelector("#record-button-label");
-const recordingStatus = document.querySelector("#recording-status");
+const recordingStatusContent = document.querySelector("#recording-status-content");
 const waveform = document.querySelector("#waveform");
 const waveformContext = waveform.getContext("2d");
-const initialPrompt = "请富有感情地朗诵忏悔诗";
-const initialHint = "（点击上方按钮开始录音，再次点击停止）";
+const waveformFullScale = 10 ** (-1 / 20);
+const volumeThresholdDbfs = -35;
+const volumeWindowDuration = 0.05;
+const minimumVoicedDuration = 2;
+const minimumVoicedRatio = 0.15;
+const statusTransitionDuration = 180;
+const detectionVisibleDuration = 1500;
+const detectionMessageDuration =
+  detectionVisibleDuration + statusTransitionDuration * 2;
 
 let mediaRecorder = null;
 let microphoneStream = null;
 let recordedChunks = [];
 let isRequestingMicrophone = false;
 let recordedWaveform = null;
-let waveformAudioContext = null;
-let waveformAnalyser = null;
-let waveformSamples = [];
-let waveformFrame = null;
+let statusTransitionTimer = null;
 
 function resizeWaveform() {
   const bounds = waveform.getBoundingClientRect();
@@ -33,7 +37,7 @@ function drawWaveform() {
 
   context.clearRect(0, 0, width, height);
   context.lineWidth = Math.max(1, pixelRatio * 1.5);
-  context.strokeStyle = "rgba(110, 81, 177, 0.3)";
+  context.strokeStyle = "rgba(84, 243, 220, 0.55)";
   context.beginPath();
   context.moveTo(0, centerY);
   context.lineTo(width, centerY);
@@ -44,51 +48,52 @@ function drawWaveform() {
   }
 
   const gradient = context.createLinearGradient(0, 0, width, 0);
-  gradient.addColorStop(0, "#e07cae");
-  gradient.addColorStop(0.5, "#8b70e8");
-  gradient.addColorStop(1, "#62bdd4");
-  context.strokeStyle = gradient;
-  context.lineWidth = 2.4 * pixelRatio;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  context.beginPath();
+  gradient.addColorStop(0, "#ff78c8");
+  gradient.addColorStop(0.5, "#9d7bff");
+  gradient.addColorStop(1, "#55f4e3");
+  context.fillStyle = gradient;
 
-  for (let index = 0; index < recordedWaveform.length; index += 1) {
-    const x = (index / (recordedWaveform.length - 1)) * width;
-    const amplitude = recordedWaveform[index] * height * 0.43;
-    const y = centerY - amplitude;
-    if (index === 0) {
-      context.moveTo(x, y);
-    } else {
-      context.lineTo(x, y);
-    }
-  }
-  context.stroke();
+  const barCount = Math.min(
+    recordedWaveform.length,
+    Math.max(1, Math.floor(width / (4 * pixelRatio)))
+  );
+  const barWidth = width / barCount;
+  const visibleBarWidth = Math.max(pixelRatio, barWidth * 0.65);
 
-  context.globalAlpha = 0.45;
-  context.beginPath();
-  for (let index = 0; index < recordedWaveform.length; index += 1) {
-    const x = (index / (recordedWaveform.length - 1)) * width;
-    const y = centerY + recordedWaveform[index] * height * 0.43;
-    if (index === 0) {
-      context.moveTo(x, y);
-    } else {
-      context.lineTo(x, y);
+  for (let barIndex = 0; barIndex < barCount; barIndex += 1) {
+    const sampleStart = Math.floor((barIndex * recordedWaveform.length) / barCount);
+    const sampleEnd = Math.max(
+      sampleStart + 1,
+      Math.floor(((barIndex + 1) * recordedWaveform.length) / barCount)
+    );
+    let amplitude = 0;
+    for (let sampleIndex = sampleStart; sampleIndex < sampleEnd; sampleIndex += 1) {
+      amplitude = Math.max(amplitude, recordedWaveform[sampleIndex]);
     }
+
+    const barHeight = Math.min(1, amplitude / waveformFullScale) * height * 0.86;
+    const x = barIndex * barWidth + (barWidth - visibleBarWidth) / 2;
+    context.fillRect(x, centerY - barHeight / 2, visibleBarWidth, barHeight);
   }
-  context.stroke();
-  context.globalAlpha = 1;
 }
 
 function setStatus(message, hint = "") {
-  recordingStatus.replaceChildren();
-  recordingStatus.append(document.createTextNode(message));
-  if (hint) {
-    recordingStatus.append(document.createElement("br"));
-    const hintText = document.createElement("span");
-    hintText.textContent = hint;
-    recordingStatus.append(hintText);
+  if (statusTransitionTimer !== null) {
+    window.clearTimeout(statusTransitionTimer);
   }
+  recordingStatusContent.classList.add("is-fading");
+  statusTransitionTimer = window.setTimeout(() => {
+    recordingStatusContent.replaceChildren();
+    recordingStatusContent.append(document.createTextNode(message));
+    if (hint) {
+      recordingStatusContent.append(document.createElement("br"));
+      const hintText = document.createElement("span");
+      hintText.textContent = hint;
+      recordingStatusContent.append(hintText);
+    }
+    recordingStatusContent.classList.remove("is-fading");
+    statusTransitionTimer = null;
+  }, statusTransitionDuration);
 }
 
 function releaseMicrophone() {
@@ -100,67 +105,126 @@ function releaseMicrophone() {
   }
 }
 
-function captureWaveformSample() {
-  if (!waveformAnalyser) {
-    return;
+function analyzeRecording(audioBuffer) {
+  const sampleRate = audioBuffer.sampleRate;
+  const windowSize = Math.max(1, Math.round(sampleRate * volumeWindowDuration));
+  const channelCount = audioBuffer.numberOfChannels;
+  const channels = Array.from({ length: channelCount }, (_, index) =>
+    audioBuffer.getChannelData(index)
+  );
+  const frameCount = audioBuffer.length;
+  let voicedDuration = 0;
+
+  for (let windowStart = 0; windowStart < frameCount; windowStart += windowSize) {
+    const windowEnd = Math.min(frameCount, windowStart + windowSize);
+    let squaredTotal = 0;
+
+    for (const channel of channels) {
+      for (let sampleIndex = windowStart; sampleIndex < windowEnd; sampleIndex += 1) {
+        squaredTotal += channel[sampleIndex] ** 2;
+      }
+    }
+
+    const windowSampleCount = (windowEnd - windowStart) * channelCount;
+    const rms = Math.sqrt(squaredTotal / windowSampleCount);
+    const dbfs = rms === 0 ? -Infinity : 20 * Math.log10(rms);
+    if (dbfs >= volumeThresholdDbfs) {
+      voicedDuration += (windowEnd - windowStart) / sampleRate;
+    }
   }
 
-  const samples = new Float32Array(waveformAnalyser.fftSize);
-  waveformAnalyser.getFloatTimeDomainData(samples);
-  let squaredTotal = 0;
-  for (const sample of samples) {
-    squaredTotal += sample * sample;
+  const waveformBinCount = Math.min(frameCount, 2048);
+  const waveformPeaks = new Float32Array(waveformBinCount);
+  for (let binIndex = 0; binIndex < waveformBinCount; binIndex += 1) {
+    const binStart = Math.floor((binIndex * frameCount) / waveformBinCount);
+    const binEnd = Math.max(
+      binStart + 1,
+      Math.floor(((binIndex + 1) * frameCount) / waveformBinCount)
+    );
+    let peak = 0;
+    for (const channel of channels) {
+      for (let sampleIndex = binStart; sampleIndex < binEnd; sampleIndex += 1) {
+        peak = Math.max(peak, Math.abs(channel[sampleIndex]));
+      }
+    }
+    waveformPeaks[binIndex] = peak;
   }
-  waveformSamples.push(Math.min(1, Math.sqrt(squaredTotal / samples.length) * 7));
-  waveformFrame = window.requestAnimationFrame(captureWaveformSample);
+
+  const voicedRatio = audioBuffer.duration > 0 ? voicedDuration / audioBuffer.duration : 0;
+  return {
+    isLoudEnough:
+      voicedDuration >= minimumVoicedDuration && voicedRatio >= minimumVoicedRatio,
+    waveform: waveformPeaks
+  };
 }
 
-function stopWaveformCapture() {
-  if (waveformFrame !== null) {
-    window.cancelAnimationFrame(waveformFrame);
-    waveformFrame = null;
-  }
-  waveformAnalyser = null;
-  if (waveformAudioContext) {
-    const context = waveformAudioContext;
-    waveformAudioContext = null;
-    context.close().catch((error) => {
-      console.error("Could not close the waveform audio context.", error);
-    });
+async function decodeAndAnalyzeRecording(recording) {
+  const audioContext = new AudioContext();
+  try {
+    const audioBuffer = await audioContext.decodeAudioData(await recording.arrayBuffer());
+    return analyzeRecording(audioBuffer);
+  } finally {
+    try {
+      await audioContext.close();
+    } catch (error) {
+      console.error("Could not close the recording analysis audio context.", error);
+    }
   }
 }
 
-function handleRecordingStopped() {
-  const samples = waveformSamples;
-  waveformSamples = [];
-  stopWaveformCapture();
+async function waitForDetectionMessage(startTime) {
+  const remainingTime = detectionMessageDuration - (performance.now() - startTime);
+  if (remainingTime > 0) {
+    await new Promise((resolve) => window.setTimeout(resolve, remainingTime));
+  }
+}
+
+async function handleRecordingStopped() {
   releaseMicrophone();
-
   const recording = new Blob(recordedChunks, {
     type: mediaRecorder.mimeType || "audio/webm"
   });
   recordedChunks = [];
+  setStatus("检测录音是否合适中……");
+  const detectionStartedAt = performance.now();
 
-  if (recording.size === 0) {
+  try {
+    if (recording.size === 0) {
+      await waitForDetectionMessage(detectionStartedAt);
+      recordedWaveform = null;
+      drawWaveform();
+      waveform.setAttribute("aria-label", "录音音量图，尚未生成");
+      recordButton.disabled = false;
+      recordButtonLabel.textContent = "重新录音";
+      setStatus("没有收到录音数据，请重新录制。");
+      return;
+    }
+
+    const result = await decodeAndAnalyzeRecording(recording);
+    recordedWaveform = result.waveform;
+    drawWaveform();
+    waveform.setAttribute("aria-label", "录音已完成的音量图");
+
+    await waitForDetectionMessage(detectionStartedAt);
+
     recordButton.disabled = false;
     recordButtonLabel.textContent = "重新录音";
-    setStatus("没有收到录音数据，请重新录制。");
-    return;
-  }
+    if (result.isLoudEnough) {
+      setStatus("录制完成，忏悔诗已录下。");
+    } else {
+      setStatus("检测到录音的音量过小。", "请再大声一点！");
+    }
+  } catch (error) {
+    console.error("Could not analyze the recorded audio.", error);
+    await waitForDetectionMessage(detectionStartedAt);
 
-  if (samples.length === 0) {
+    recordedWaveform = null;
+    drawWaveform();
+    waveform.setAttribute("aria-label", "录音音量图，尚未生成");
     recordButton.disabled = false;
     recordButtonLabel.textContent = "重新录音";
-    setStatus("录音已完成，但无法生成波形，请尝试重新录制。");
-    return;
+    setStatus("无法检测录音音量，请重新录制。");
   }
-
-  recordedWaveform = samples;
-  drawWaveform();
-  waveform.setAttribute("aria-label", "录音已完成的声音波形");
-  recordButton.disabled = false;
-  recordButtonLabel.textContent = "重新录音";
-  setStatus("录制完成，忏悔诗已录下。");
 }
 
 async function startRecording() {
@@ -176,13 +240,6 @@ async function startRecording() {
 
   try {
     microphoneStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    waveformAudioContext = new AudioContext();
-    const microphoneSource = waveformAudioContext.createMediaStreamSource(microphoneStream);
-    waveformAnalyser = waveformAudioContext.createAnalyser();
-    waveformAnalyser.fftSize = 1024;
-    microphoneSource.connect(waveformAnalyser);
-    await waveformAudioContext.resume();
-    waveformSamples = [];
     const mimeType = [
       "audio/webm;codecs=opus",
       "audio/webm",
@@ -204,16 +261,13 @@ async function startRecording() {
       recordButton.disabled = false;
       recordButtonLabel.textContent = "重新录音";
       setStatus("录音发生错误，请检查麦克风后重试。");
-      stopWaveformCapture();
     }, { once: true });
     mediaRecorder.start();
     recordButton.disabled = false;
     recordButtonLabel.textContent = "停止录音";
     recordButton.classList.add("is-recording");
     setStatus("聆听中……");
-    captureWaveformSample();
   } catch (error) {
-    stopWaveformCapture();
     releaseMicrophone();
     recordButtonLabel.textContent = recordedWaveform ? "重新录音" : "开始录音";
     if (error instanceof DOMException && error.name === "NotAllowedError") {
@@ -256,5 +310,4 @@ if (typeof ResizeObserver === "function") {
 }
 
 recordButtonLabel.textContent = "开始录音";
-setStatus(initialPrompt, initialHint);
 resizeWaveform();

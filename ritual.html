@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f8f2ff">
+    <meta name="theme-color" content="#080d1b">
     <title>反转仪式</title>
     <link rel="stylesheet" href="ritual.css">
     <script src="ritual.js" defer></script>
   </head>
   <body>
-    <main class="ritual" aria-labelledby="page-title">
+    <main class="ritual" aria-label="反转仪式">
       <div class="starlight starlight--one" aria-hidden="true">✦</div>
       <div class="starlight starlight--two" aria-hidden="true">✧</div>
       <div class="starlight starlight--three" aria-hidden="true">✦</div>
@@ -37,7 +37,7 @@
             id="waveform"
             class="waveform"
             role="img"
-            aria-label="录音波形，尚未开始"
+            aria-label="录音音量图，尚未开始"
           ></canvas>
         </div>
 
@@ -51,9 +51,11 @@
           <span id="record-button-label">开始录音</span>
         </button>
 
-        <p class="recording-status" id="recording-status" aria-live="polite">
-          请富有感情地朗诵忏悔诗<br>
-          <span>（点击上方按钮开始录音，再次点击停止）</span>
+        <p class="recording-status" aria-live="polite">
+          <span class="recording-status__content" id="recording-status-content">
+            请富有感情地朗诵忏悔诗<br>
+            <span>（点击上方按钮开始录音，再次点击停止）</span>
+          </span>
         </p>
       </section>
 

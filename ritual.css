@@ -343,7 +343,7 @@ button {
   text-align: center;
 }
 
-.recording-status span {
+.recording-status__content > span {
   color: #9889ae;
   font-size: 0.86em;
 }
@@ -446,5 +446,265 @@ button {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+:root {
+  color-scheme: dark;
+  color: #e8fbff;
+  background: #080d1b;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 8%, #173746 0, transparent 42%),
+    radial-gradient(ellipse at 9% 76%, #172b50 0, transparent 40%),
+    radial-gradient(ellipse at 92% 78%, #351b46 0, transparent 40%),
+    linear-gradient(145deg, #080d1b, #10152b 52%, #081923);
+}
+
+.ritual::before,
+.ritual::after {
+  border-color: #54f3dc3d;
+}
+
+.ritual::before {
+  box-shadow: 0 0 0 2rem #54f3dc12, 0 0 0 4rem #54f3dc0b, 0 0 7rem #3be8d033;
+}
+
+.ritual::after {
+  box-shadow: 0 0 0 2rem #b25be512, 0 0 0 4rem #b25be50b, 0 0 7rem #e74eaa2b;
+}
+
+.starlight {
+  color: #ffe66d;
+  text-shadow: 0 0 0.7rem #ffe66d, 0 0 1.4rem #ff9f4380;
+}
+
+.starlight--two {
+  color: #55f4e3;
+}
+
+.starlight--three {
+  color: #ff78c8;
+}
+
+.confession-scroll {
+  border-color: #f0c45b;
+  background:
+    radial-gradient(ellipse at 50% 0, #fff5cacc, transparent 65%),
+    linear-gradient(100deg, #c99e4c, #fff0b5 12%, #fff8d9 50%, #ffedaa 88%, #bf9140);
+  box-shadow:
+    inset 0 0 0 0.35rem #fff5,
+    inset 0 0 2.2rem #bd8a2c55,
+    0 1.2rem 2.8rem #0008,
+    0 0 1.4rem #ffd75b2b;
+}
+
+.confession-scroll::before,
+.confession-scroll::after {
+  border-color: #f5d887;
+  background: linear-gradient(90deg, #b88836, #ffeaa6 20%, #fff4cb 80%, #b88836);
+}
+
+.scroll-content h2 {
+  color: #704b16;
+  text-shadow: 0 1px #fff8d9;
+}
+
+.poem {
+  color: #30243f;
+}
+
+.scroll-ornament {
+  color: #9c691c;
+  text-shadow: 0 0 0.5rem #ffdc72;
+}
+
+.scroll-ornament span:nth-child(2) {
+  color: #7354bd;
+}
+
+.waveform-frame {
+  border-color: #4be7d477;
+  background:
+    linear-gradient(90deg, #54f3dc18 1px, transparent 1px),
+    linear-gradient(#54f3dc18 1px, transparent 1px),
+    linear-gradient(110deg, #0b1425, #101b32 52%, #0b202b);
+  box-shadow: inset 0 0.2rem 1.6rem #0008, 0 0.65rem 2rem #0006, 0 0 1.2rem #42f2dc1c;
+}
+
+.waveform-frame::before,
+.waveform-frame::after {
+  border-color: #5af4de;
+  background: #102b35;
+  box-shadow: 0 0 0.8rem #51f2df;
+}
+
+.waveform-glow {
+  background: linear-gradient(90deg, #ff55b533, #8b62ff44, #37efda44);
+}
+
+.waveform {
+  filter: brightness(1.35) drop-shadow(0 0 0.35rem #51f2df);
+}
+
+.record-button {
+  border-color: #b6fff5;
+  background: linear-gradient(110deg, #087f8c, #5549d8 55%, #a638a1);
+  box-shadow: 0 0.4rem 1rem #10d9d044, inset 0 1px #ffffffbb, 0 0 1.2rem #38e8d52b;
+}
+
+.record-button:hover {
+  box-shadow: 0 0.7rem 1.3rem #10d9d066, inset 0 1px #ffffffbb, 0 0 1.5rem #38e8d54d;
+  filter: brightness(1.16);
+}
+
+.record-button:focus-visible {
+  outline-color: #ffe66d;
+}
+
+.record-button.is-recording {
+  background: linear-gradient(110deg, #d52d71, #ed554a 55%, #f28a36);
+}
+
+.recording-status {
+  color: #74f5e1;
+  text-shadow: 0 0 0.8rem #3be8d033;
+}
+
+.recording-status__content > span {
+  color: #ffdc76;
+}
+
+.page-footer {
+  color: #63efdc;
+  text-shadow: 0 0 0.8rem #3be8d077;
+}
+
+.page-footer span {
+  background: linear-gradient(90deg, transparent, #63efdc);
+}
+
+.poem {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.recording-panel {
+  display: flex;
+  width: min(45rem, 100%);
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(2rem, 7vh, 4rem);
+}
+
+.waveform-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(5rem, 12vh, 7rem);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.waveform-frame::before,
+.waveform-frame::after {
+  display: none;
+}
+
+.waveform-glow {
+  inset: 20% 5%;
+}
+
+.record-button {
+  position: static;
+  margin-top: 1.25rem;
+  transform: none;
+}
+
+.record-button:hover {
+  transform: translateY(-2px);
+}
+
+.recording-status {
+  display: flex;
+  width: min(36rem, 100%);
+  height: 6rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin: 1rem 0 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid #54f3dc77;
+  border-radius: 1rem;
+  background: #0b1729eF;
+  box-shadow: 0 0.5rem 1.8rem #0007, 0 0 1.1rem #42f2dc26;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.recording-status__content {
+  display: block;
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+
+.recording-status__content.is-fading {
+  opacity: 0;
+}
+
+@media (max-height: 720px) {
+  .ritual {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .confession-scroll {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .scroll-content {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .scroll-content h2 {
+    margin-bottom: 0.4rem;
+  }
+
+  .poem {
+    gap: 0.45rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+
+  .recording-panel {
+    margin-top: 1.5rem;
+  }
+
+  .waveform-frame {
+    height: 5rem;
+  }
+
+  .record-button {
+    margin-top: 0;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .recording-status {
+    height: 5rem;
+    margin-top: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording-status__content {
+    transition-duration: 0.01ms;
   }
 }
