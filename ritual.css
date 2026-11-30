@@ -334,6 +334,32 @@ button {
   fill: currentColor;
 }
 
+.record-button__waveform {
+  display: none;
+  width: 2.8rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+}
+
+.record-button__waveform > span {
+  width: 0.24rem;
+  height: var(--waveform-dot-height, 0.24rem);
+  flex: none;
+  border-radius: 999px;
+  background: currentColor;
+  transition: height 70ms ease-out;
+}
+
+.record-button.is-recording .record-button__icon {
+  display: none;
+}
+
+.record-button.is-recording .record-button__waveform {
+  display: inline-flex;
+}
+
 .recording-status {
   min-height: 3.25rem;
   margin: 1rem 0 0;

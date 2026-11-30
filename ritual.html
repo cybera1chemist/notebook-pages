@@ -6,9 +6,13 @@
     <meta name="theme-color" content="#080d1b">
     <title>反转仪式</title>
     <link rel="stylesheet" href="ritual.css">
+    <link rel="stylesheet" href="ritual-animation.css">
+    <script src="ritual-animation.js" defer></script>
     <script src="ritual.js" defer></script>
   </head>
   <body>
+    <div class="ritual-whiteout" aria-hidden="true"></div>
+    <canvas class="ritual-particles" id="ritual-particles" aria-hidden="true"></canvas>
     <main class="ritual" aria-label="反转仪式">
       <div class="starlight starlight--one" aria-hidden="true">✦</div>
       <div class="starlight starlight--two" aria-hidden="true">✧</div>
@@ -48,6 +52,10 @@
               <path d="M19 11.5a7 7 0 0 1-14 0M12 18.5V22m-4 0h8"/>
             </svg>
           </span>
+          <span class="record-button__waveform" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </span>
           <span id="record-button-label">开始录音</span>
         </button>
 
@@ -63,5 +71,10 @@
         <span></span><i>✧</i><span></span>
       </footer>
     </main>
+    <p class="ritual-announcement" id="ritual-announcement" aria-live="polite"></p>
+    <div class="ritual-finale" aria-live="polite">
+      <p class="ritual-finale__first" aria-hidden="true">世界净化仪式</p>
+      <p class="ritual-finale__second" aria-hidden="true">已被反转</p>
+    </div>
   </body>
 </html>

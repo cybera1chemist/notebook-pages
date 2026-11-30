@@ -1,5 +1,9 @@
+const isDebugging = false;
+
 const recordButton = document.querySelector("#record-button");
 const recordButtonLabel = document.querySelector("#record-button-label");
+const recordButtonWaveform = document.querySelector(".record-button__waveform");
+const recordButtonWaveformDots = Array.from(recordButtonWaveform.children);
 const recordingStatusContent = document.querySelector("#recording-status-content");
 const waveform = document.querySelector("#waveform");
 const waveformContext = waveform.getContext("2d");
@@ -14,7 +18,7 @@ const detectionMessageDuration =
 // 我自己可能需要经常调试的变量：
 const waveformFullScale = 10 ** (-1 / 20);  // 波形图最大值
 const volumeThresholdDbfs = -35;  // 检测玩家音量大小的阈值
-const minimumRecordingDuration = 10;
+const minimumRecordingDuration = 10;  // 玩家最少需要念多久
 
 let mediaRecorder = null;
 let microphoneStream = null;
@@ -24,6 +28,11 @@ let recordedWaveform = null;
 let statusTransitionTimer = null;
 let qualifyingRecordingCount = 0;
 let isUploadReady = false;
+let liveAudioContext = null;
+let liveAnalyser = null;
+let liveTimeDomainSamples = null;
+let liveWaveformLevels = null;
+let liveWaveformFrame = null;
 
 function resizeWaveform() {
   const bounds = waveform.getBoundingClientRect();
@@ -110,6 +119,69 @@ function releaseMicrophone() {
   }
 }
 
+function updateRecordButtonWaveform() {
+  if (!liveAnalyser || !liveTimeDomainSamples || !liveWaveformLevels) {
+    return;
+  }
+
+  liveAnalyser.getFloatTimeDomainData(liveTimeDomainSamples);
+  const segmentSize = liveTimeDomainSamples.length / recordButtonWaveformDots.length;
+
+  recordButtonWaveformDots.forEach((dot, dotIndex) => {
+    const segmentStart = Math.floor(dotIndex * segmentSize);
+    const segmentEnd = Math.floor((dotIndex + 1) * segmentSize);
+    let squaredTotal = 0;
+
+    for (let sampleIndex = segmentStart; sampleIndex < segmentEnd; sampleIndex += 1) {
+      squaredTotal += liveTimeDomainSamples[sampleIndex] ** 2;
+    }
+
+    const rms = Math.sqrt(squaredTotal / (segmentEnd - segmentStart));
+    const targetLevel = rms < 0.004 ? 0 : Math.min(1, (rms - 0.004) * 20);
+    const smoothing = targetLevel > liveWaveformLevels[dotIndex] ? 0.55 : 0.22;
+    liveWaveformLevels[dotIndex] +=
+      (targetLevel - liveWaveformLevels[dotIndex]) * smoothing;
+    const heightRem = 0.24 + liveWaveformLevels[dotIndex] * 1.15;
+    dot.style.setProperty("--waveform-dot-height", `${heightRem.toFixed(2)}rem`);
+  });
+
+  liveWaveformFrame = window.requestAnimationFrame(updateRecordButtonWaveform);
+}
+
+function stopRecordButtonWaveform() {
+  if (liveWaveformFrame !== null) {
+    window.cancelAnimationFrame(liveWaveformFrame);
+    liveWaveformFrame = null;
+  }
+
+  liveAnalyser = null;
+  liveTimeDomainSamples = null;
+  liveWaveformLevels = null;
+  for (const dot of recordButtonWaveformDots) {
+    dot.style.removeProperty("--waveform-dot-height");
+  }
+
+  if (liveAudioContext) {
+    const context = liveAudioContext;
+    liveAudioContext = null;
+    context.close().catch((error) => {
+      console.error("Could not close the live waveform audio context.", error);
+    });
+  }
+}
+
+async function startRecordButtonWaveform(stream) {
+  liveAudioContext = new AudioContext();
+  const microphoneSource = liveAudioContext.createMediaStreamSource(stream);
+  liveAnalyser = liveAudioContext.createAnalyser();
+  liveAnalyser.fftSize = 2048;
+  microphoneSource.connect(liveAnalyser);
+  liveTimeDomainSamples = new Float32Array(liveAnalyser.fftSize);
+  liveWaveformLevels = new Float32Array(recordButtonWaveformDots.length);
+  await liveAudioContext.resume();
+  updateRecordButtonWaveform();
+}
+
 function analyzeRecording(audioBuffer) {
   const sampleRate = audioBuffer.sampleRate;
   const windowSize = Math.max(1, Math.round(sampleRate * volumeWindowDuration));
@@ -186,6 +258,7 @@ async function waitForDetectionMessage(startTime) {
 }
 
 async function handleRecordingStopped() {
+  stopRecordButtonWaveform();
   releaseMicrophone();
   const recording = new Blob(recordedChunks, {
     type: mediaRecorder.mimeType || "audio/webm"
@@ -195,6 +268,27 @@ async function handleRecordingStopped() {
   const detectionStartedAt = performance.now();
 
   try {
+    if (isDebugging) {
+      await waitForDetectionMessage(detectionStartedAt);
+      recordedWaveform = null;
+      if (recording.size > 0) {
+        try {
+          const result = await decodeAndAnalyzeRecording(recording);
+          recordedWaveform = result.waveform;
+        } catch (error) {
+          console.warn("Could not decode the recording waveform in debugging mode.", error);
+        }
+      }
+      drawWaveform();
+      waveform.setAttribute("aria-label", "调试模式：已跳过录音合格检测");
+      recordButton.disabled = false;
+      isUploadReady = true;
+      recordButtonLabel.textContent = "上传录音";
+      setStatus("调试模式：录音已直接通过。");
+      window.RitualAnimation.setReady();
+      return;
+    }
+
     if (recording.size === 0) {
       await waitForDetectionMessage(detectionStartedAt);
       recordedWaveform = null;
@@ -228,7 +322,7 @@ async function handleRecordingStopped() {
       } else {
         isUploadReady = true;
         recordButtonLabel.textContent = "上传录音";
-        setStatus("录音合格，请点击上传录音。");
+        window.RitualAnimation.setReady();
       }
     }
   } catch (error) {
@@ -257,6 +351,7 @@ async function startRecording() {
 
   try {
     microphoneStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    await startRecordButtonWaveform(microphoneStream);
     const mimeType = [
       "audio/webm;codecs=opus",
       "audio/webm",
@@ -275,6 +370,7 @@ async function startRecording() {
     mediaRecorder.addEventListener("error", (event) => {
       console.error("The audio recorder encountered an error.", event.error);
       releaseMicrophone();
+      stopRecordButtonWaveform();
       recordButton.disabled = false;
       recordButtonLabel.textContent = "重新录音";
       setStatus("录音发生错误，请检查麦克风后重试。");
@@ -285,6 +381,7 @@ async function startRecording() {
     recordButton.classList.add("is-recording");
     setStatus("聆听中……");
   } catch (error) {
+    stopRecordButtonWaveform();
     releaseMicrophone();
     recordButtonLabel.textContent = recordedWaveform ? "重新录音" : "开始录音";
     if (error instanceof DOMException && error.name === "NotAllowedError") {
@@ -304,12 +401,25 @@ async function startRecording() {
 }
 
 recordButton.addEventListener("click", () => {
-  if (isRequestingMicrophone || isUploadReady) {
+  if (isRequestingMicrophone) {
+    return;
+  }
+
+  if (isUploadReady) {
+    isUploadReady = false;
+    recordButton.disabled = true;
+    window.RitualAnimation.startUpload().catch((error) => {
+      console.error("Could not play the ritual animation.", error);
+      document.querySelector(".ritual").classList.add("has-animation-error");
+      document.querySelector(".recording-status").removeAttribute("aria-hidden");
+      setStatus("动画播放失败，请刷新页面后重试。");
+    });
     return;
   }
 
   if (mediaRecorder && mediaRecorder.state === "recording") {
     recordButton.disabled = true;
+    stopRecordButtonWaveform();
     mediaRecorder.stop();
     recordButton.classList.remove("is-recording");
     recordButtonLabel.textContent = "正在整理录音";

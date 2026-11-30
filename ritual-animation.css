@@ -1,0 +1,219 @@
+.ritual-whiteout,
+.ritual-particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ritual-whiteout {
+  z-index: 0;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.ritual-particles {
+  z-index: 1;
+}
+
+.ritual {
+  z-index: 2;
+}
+
+.confession-scroll,
+.recording-status,
+.page-footer,
+.starlight {
+  transition: opacity 700ms ease, visibility 700ms;
+}
+
+.recording-panel {
+  transition: transform 900ms ease;
+}
+
+.ritual.is-ready .confession-scroll,
+.ritual.is-ready .recording-status,
+.ritual.is-ready .page-footer,
+.ritual.is-ready .starlight {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ritual.is-ready.has-animation-error .recording-status {
+  visibility: visible;
+  opacity: 1;
+}
+
+.ritual.is-ready .recording-panel {
+  transform: translateY(var(--ritual-center-offset, 0px));
+}
+
+.ritual.is-ready .record-button {
+  position: relative;
+  overflow: hidden;
+  border-color: #fff0a8;
+  background: linear-gradient(110deg, #9a5c08, #f8c64f 48%, #b97916);
+  color: #281a05;
+  box-shadow: 0 0 1.5rem #ffc94d88, inset 0 1px #fff9d6;
+}
+
+.ritual.is-ready .record-button__icon {
+  display: none;
+}
+
+.ritual.is-ready .record-button::after {
+  position: absolute;
+  inset: -50% auto -50% -60%;
+  width: 35%;
+  transform: skewX(-25deg);
+  background: #fff9;
+  filter: blur(0.35rem);
+  content: "";
+  animation: ritual-shine 2.4s ease-in-out infinite;
+}
+
+@keyframes ritual-shine {
+  0%, 35% { left: -60%; }
+  70%, 100% { left: 140%; }
+}
+
+.ritual.is-uploading .waveform-frame {
+  transform: scale(0.05, 0.18);
+  opacity: 0;
+  transition: transform 1s ease-in, opacity 1s ease-in;
+}
+
+.ritual.is-uploading .record-button {
+  visibility: hidden;
+}
+
+.ritual.is-uploading .recording-panel {
+  pointer-events: none;
+}
+
+.ritual-orb,
+.ritual-upload {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ritual-orb {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -1.75rem 0 0 -1.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #bba2ff 38%, #55f4e3 75%, #ff78c8);
+  box-shadow: 0 0 1.5rem #8dffff, 0 0 3rem #ad7affaa;
+  opacity: 0;
+  transform: scale(0.2);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.ritual-orb.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ritual-upload {
+  height: 3rem;
+  transform: translateX(-50%);
+  text-align: center;
+  transition: width 700ms ease, opacity 600ms ease;
+}
+
+.ritual-upload__track {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #fff0a8;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #9a5c08, #f8c64f 48%, #b97916);
+  box-shadow: 0 0 1.5rem #ffc94d77;
+}
+
+.ritual-upload.is-active .ritual-upload__track {
+  background: #4a3315;
+}
+
+.ritual-upload__button-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #281a05;
+  font-weight: 700;
+  transition: opacity 500ms ease;
+}
+
+.ritual-upload.is-active .ritual-upload__button-label {
+  opacity: 0;
+}
+
+.ritual-upload__fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #b7781c, #ffe58a);
+}
+
+.ritual-upload__label {
+  margin: 0.5rem 0 0;
+  color: #fff1bd;
+  font-size: 0.85rem;
+}
+
+.ritual-finale {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #333454;
+  font-family: "STKaiti", "KaiTi", "Noto Serif CJK SC", serif;
+  font-size: clamp(1.7rem, 6vw, 3rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+}
+
+.ritual-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ritual-finale p {
+  margin: 0.35rem;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.ritual-finale.is-first-visible .ritual-finale__first,
+.ritual-finale.is-second-visible .ritual-finale__second {
+  opacity: 1;
+}
+
+.ritual-finale__second {
+  color: #6351a2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ritual.is-ready .record-button::after {
+    animation: none;
+  }
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% 20%, #142632 0, transparent 48%),
+    radial-gradient(ellipse at 80% 75%, #211426 0, transparent 45%),
+    #070a10;
+}
+
