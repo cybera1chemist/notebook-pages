@@ -1,5 +1,5 @@
 // 我自己可能需要经常调试的变量：
-const isDebugging = true;
+const isDebugging = false;
 const waveformFullScale = 10 ** (-1 / 20);  // 波形图最大值
 const volumeThresholdDbfs = -35;  // 检测玩家音量大小的阈值
 const minimumRecordingDuration = 10;  // 玩家最少需要念多久
