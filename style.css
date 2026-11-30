@@ -35,7 +35,7 @@ body {
   z-index: 5;
   top: 1rem;
   left: 1rem;
-  width: min(18rem, max(0px, calc((100vw - min(66.6667vh, 100vw)) / 2 - 2rem)));
+  width: min(31rem, max(0px, calc((100vw - min(66.6667vh, 100vw)) / 2 - 2rem)));
 }
 
 .help-toggle {
