@@ -1,4 +1,9 @@
-const isDebugging = false;
+// 我自己可能需要经常调试的变量：
+const isDebugging = true;
+const waveformFullScale = 10 ** (-1 / 20);  // 波形图最大值
+const volumeThresholdDbfs = -35;  // 检测玩家音量大小的阈值
+const minimumRecordingDuration = 10;  // 玩家最少需要念多久
+
 
 const recordButton = document.querySelector("#record-button");
 const recordButtonLabel = document.querySelector("#record-button-label");
@@ -12,19 +17,14 @@ const minimumVoicedDuration = 2;
 const minimumVoicedRatio = 0.15;
 const statusTransitionDuration = 180;
 const detectionVisibleDuration = 1500;
-const detectionMessageDuration =
-  detectionVisibleDuration + statusTransitionDuration * 2;
-
-// 我自己可能需要经常调试的变量：
-const waveformFullScale = 10 ** (-1 / 20);  // 波形图最大值
-const volumeThresholdDbfs = -35;  // 检测玩家音量大小的阈值
-const minimumRecordingDuration = 10;  // 玩家最少需要念多久
+const detectionMessageDuration = detectionVisibleDuration + statusTransitionDuration * 2;
 
 let mediaRecorder = null;
 let microphoneStream = null;
 let recordedChunks = [];
 let isRequestingMicrophone = false;
 let recordedWaveform = null;
+let qualifiedAudioBuffer = null;
 let statusTransitionTimer = null;
 let qualifyingRecordingCount = 0;
 let isUploadReady = false;
@@ -240,7 +240,7 @@ async function decodeAndAnalyzeRecording(recording) {
   const audioContext = new AudioContext();
   try {
     const audioBuffer = await audioContext.decodeAudioData(await recording.arrayBuffer());
-    return analyzeRecording(audioBuffer);
+    return { ...analyzeRecording(audioBuffer), audioBuffer };
   } finally {
     try {
       await audioContext.close();
@@ -271,10 +271,12 @@ async function handleRecordingStopped() {
     if (isDebugging) {
       await waitForDetectionMessage(detectionStartedAt);
       recordedWaveform = null;
+      qualifiedAudioBuffer = null;
       if (recording.size > 0) {
         try {
           const result = await decodeAndAnalyzeRecording(recording);
           recordedWaveform = result.waveform;
+          qualifiedAudioBuffer = result.audioBuffer;
         } catch (error) {
           console.warn("Could not decode the recording waveform in debugging mode.", error);
         }
@@ -320,6 +322,7 @@ async function handleRecordingStopped() {
         recordButtonLabel.textContent = "重新录音";
         setStatus("你朗诵时的语气太平淡了。", "请再富有感情一点！");
       } else {
+        qualifiedAudioBuffer = result.audioBuffer;
         isUploadReady = true;
         recordButtonLabel.textContent = "上传录音";
         window.RitualAnimation.setReady();
@@ -406,9 +409,19 @@ recordButton.addEventListener("click", () => {
   }
 
   if (isUploadReady) {
+    if (!qualifiedAudioBuffer || qualifiedAudioBuffer.duration <= 0) {
+      isUploadReady = false;
+      document.querySelector(".ritual").classList.remove("is-ready");
+      document.querySelector(".confession-scroll").removeAttribute("aria-hidden");
+      document.querySelector(".recording-status").removeAttribute("aria-hidden");
+      recordButtonLabel.textContent = "重新录音";
+      setStatus("录音无法播放，请重新录制。");
+      return;
+    }
+
     isUploadReady = false;
     recordButton.disabled = true;
-    window.RitualAnimation.startUpload().catch((error) => {
+    window.RitualAnimation.startUpload(qualifiedAudioBuffer).catch((error) => {
       console.error("Could not play the ritual animation.", error);
       document.querySelector(".ritual").classList.add("has-animation-error");
       document.querySelector(".recording-status").removeAttribute("aria-hidden");
