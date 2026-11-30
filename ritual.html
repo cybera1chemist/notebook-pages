@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f2ff">
+    <title>反转仪式</title>
+    <link rel="stylesheet" href="ritual.css">
+    <script src="ritual.js" defer></script>
+  </head>
+  <body>
+    <main class="ritual" aria-labelledby="page-title">
+      <div class="starlight starlight--one" aria-hidden="true">✦</div>
+      <div class="starlight starlight--two" aria-hidden="true">✧</div>
+      <div class="starlight starlight--three" aria-hidden="true">✦</div>
+
+      <section class="confession-scroll" aria-labelledby="poem-title">
+        <div class="scroll-ornament scroll-ornament--top" aria-hidden="true">
+          <span>✦</span><span>✧</span><span>✦</span>
+        </div>
+        <div class="scroll-content">
+          <h2 id="poem-title">忏悔诗</h2>
+          <div class="poem">
+            <p>哦！圣洁的主啊<br>我这个罪人是多么的愚蠢！<br>一只大笨猪从我身边路过<br>都要无奈地摇摇头</p>
+            <p>哦！慈爱的主啊<br>我这个罪人是多么的丑陋！<br>路边的癞蛤蟆看见了我<br>都要发出悲悯的叹息</p>
+          </div>
+        </div>
+        <div class="scroll-ornament scroll-ornament--bottom" aria-hidden="true">
+          <span>✦</span><span>✧</span><span>✦</span>
+        </div>
+      </section>
+
+      <section class="recording-panel" aria-label="忏悔诗录音">
+        <div class="waveform-frame">
+          <div class="waveform-glow" aria-hidden="true"></div>
+          <canvas
+            id="waveform"
+            class="waveform"
+            role="img"
+            aria-label="录音波形，尚未开始"
+          ></canvas>
+        </div>
+
+        <button class="record-button" id="record-button" type="button">
+          <span class="record-button__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 15.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 0 0-7 0v6a3.5 3.5 0 0 0 3.5 3.5Z"/>
+              <path d="M19 11.5a7 7 0 0 1-14 0M12 18.5V22m-4 0h8"/>
+            </svg>
+          </span>
+          <span id="record-button-label">开始录音</span>
+        </button>
+
+        <p class="recording-status" id="recording-status" aria-live="polite">
+          请富有感情地朗诵忏悔诗<br>
+          <span>（点击上方按钮开始录音，再次点击停止）</span>
+        </p>
+      </section>
+
+      <footer class="page-footer" aria-hidden="true">
+        <span></span><i>✧</i><span></span>
+      </footer>
+    </main>
+  </body>
+</html>

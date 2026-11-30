@@ -1,0 +1,450 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  color: #382d61;
+  background: #f8f2ff;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% 5%, #fff 0, transparent 46%),
+    radial-gradient(ellipse at 10% 70%, #e8e4ff 0, transparent 42%),
+    radial-gradient(ellipse at 92% 78%, #ffe6f3 0, transparent 42%),
+    linear-gradient(145deg, #f8f2ff, #fff8f4 52%, #eefaff);
+}
+
+button {
+  font: inherit;
+}
+
+.ritual {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(1.5rem, 4vh, 3rem) 1.25rem 1.5rem;
+  isolation: isolate;
+}
+
+.ritual::before,
+.ritual::after {
+  position: fixed;
+  z-index: -1;
+  width: min(36rem, 80vw);
+  aspect-ratio: 1;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.ritual::before {
+  top: 10%;
+  left: -22rem;
+  box-shadow: 0 0 0 2rem #fff3, 0 0 0 4rem #fff2, 0 0 7rem #c7b8ff55;
+}
+
+.ritual::after {
+  right: -24rem;
+  bottom: -8rem;
+  box-shadow: 0 0 0 2rem #fff3, 0 0 0 4rem #fff2, 0 0 7rem #ffc5e555;
+}
+
+.starlight {
+  position: absolute;
+  z-index: -1;
+  color: #cf9a43;
+  text-shadow: 0 0 1.1rem #f7d984;
+  pointer-events: none;
+}
+
+.starlight--one {
+  top: 13%;
+  left: max(4%, calc(50% - 32rem));
+  font-size: 2rem;
+}
+
+.starlight--two {
+  top: 34%;
+  right: max(5%, calc(50% - 34rem));
+  color: #b28de2;
+  font-size: 2.5rem;
+}
+
+.starlight--three {
+  right: max(8%, calc(50% - 30rem));
+  bottom: 13%;
+  color: #e6a8c8;
+  font-size: 1.8rem;
+}
+
+.page-heading {
+  z-index: 1;
+  margin-bottom: clamp(1.1rem, 2.5vh, 2rem);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  color: #967da9;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: #604d91;
+  font-family: "STKaiti", "KaiTi", "Noto Serif CJK SC", serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-shadow: 0 2px #fff, 0 0.45rem 1.4rem #9273bf40;
+}
+
+.heading-subtitle {
+  margin: 0.45rem 0 0;
+  color: #8c7caa;
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  letter-spacing: 0.12em;
+}
+
+.confession-scroll {
+  position: relative;
+  width: min(46rem, 100%);
+  padding: 1.15rem clamp(1.8rem, 7vw, 5rem);
+  border: 1px solid #dfc58a;
+  border-radius: 0.55rem;
+  background:
+    radial-gradient(ellipse at 50% 0, #fff9dccc, transparent 65%),
+    linear-gradient(100deg, #eacb87, #fff3c9 12%, #fff8dc 50%, #fff0c4 88%, #dfbd78);
+  box-shadow:
+    inset 0 0 0 0.35rem #fff4,
+    inset 0 0 2.2rem #c99f4a35,
+    0 1.2rem 2.8rem #7561a42b,
+    0 0.2rem 0.3rem #fff;
+}
+
+.confession-scroll::before,
+.confession-scroll::after {
+  position: absolute;
+  right: 0.45rem;
+  left: 0.45rem;
+  height: 0.6rem;
+  border: 1px solid #e8d6a8;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #d6b66e, #fff4c9 20%, #fff7da 80%, #d7b56c);
+  content: "";
+}
+
+.confession-scroll::before {
+  top: -0.3rem;
+}
+
+.confession-scroll::after {
+  bottom: -0.3rem;
+}
+
+.scroll-content {
+  position: relative;
+  z-index: 1;
+  padding: 0.6rem 0 0.45rem;
+  text-align: center;
+}
+
+.scroll-content h2 {
+  margin: 0 0 0.8rem;
+  color: #775c99;
+  font-family: "STKaiti", "KaiTi", "Noto Serif CJK SC", serif;
+  font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+}
+
+.poem {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 5vw, 4rem);
+  color: #514466;
+  font-family: "STKaiti", "KaiTi", "Noto Serif CJK SC", serif;
+  font-size: clamp(0.86rem, 1.65vw, 1.12rem);
+  line-height: 1.8;
+  letter-spacing: 0.035em;
+}
+
+.poem p {
+  margin: 0;
+}
+
+.scroll-ornament {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  color: #bc934d;
+  font-size: 0.8rem;
+}
+
+.scroll-ornament--top {
+  top: 0.45rem;
+}
+
+.scroll-ornament--bottom {
+  bottom: 0.45rem;
+}
+
+.scroll-ornament span:nth-child(2) {
+  color: #9c7bc1;
+}
+
+.recording-panel {
+  display: flex;
+  width: min(45rem, 100%);
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(1.7rem, 4vh, 3rem);
+}
+
+.waveform-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(6.5rem, 15vh, 9.5rem);
+  overflow: hidden;
+  border: 1px solid #e6ddf3;
+  border-radius: 1.2rem;
+  background:
+    linear-gradient(90deg, #fff9 1px, transparent 1px),
+    linear-gradient(#fff9 1px, transparent 1px),
+    linear-gradient(110deg, #fff, #f9f4ff 52%, #f2fbff);
+  background-size: 2rem 2rem, 2rem 2rem, auto;
+  box-shadow: inset 0 0.2rem 1.6rem #a893d418, 0 0.65rem 2rem #8066ad1b;
+}
+
+.waveform-frame::before,
+.waveform-frame::after {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  transform: translateY(-50%);
+  border: 2px solid #a692d0;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+
+.waveform-frame::before {
+  left: 0.7rem;
+}
+
+.waveform-frame::after {
+  right: 0.7rem;
+}
+
+.waveform-glow {
+  position: absolute;
+  inset: 20% 5%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #ffc5dd55, #bba8ff55, #a5e5ee55);
+  filter: blur(1.8rem);
+}
+
+.waveform {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.record-button {
+  display: inline-flex;
+  min-width: 12.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #836cce, #a276cc 55%, #c77faf);
+  box-shadow:
+    0 0.4rem 1rem #8462b340,
+    inset 0 1px #ffffffaa;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.record-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.7rem 1.3rem #8462b359, inset 0 1px #ffffffaa;
+  filter: brightness(1.06);
+}
+
+.record-button:focus-visible {
+  outline: 3px solid #dfb55d;
+  outline-offset: 3px;
+}
+
+.record-button:disabled {
+  cursor: wait;
+  filter: saturate(0.72);
+}
+
+.record-button.is-recording {
+  background: linear-gradient(110deg, #c45f91, #d7799c 55%, #e5a078);
+}
+
+.record-button__icon {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+}
+
+.record-button__icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.record-button.is-recording .record-button__icon svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: currentColor;
+}
+
+.recording-status {
+  min-height: 3.25rem;
+  margin: 1rem 0 0;
+  color: #665885;
+  font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+  line-height: 1.7;
+  text-align: center;
+}
+
+.recording-status span {
+  color: #9889ae;
+  font-size: 0.86em;
+}
+
+.page-footer {
+  display: flex;
+  width: min(15rem, 50vw);
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  color: #b08bc9;
+}
+
+.page-footer span {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #cbb6dc);
+}
+
+.page-footer span:last-child {
+  transform: rotate(180deg);
+}
+
+.page-footer i {
+  font-size: 0.8rem;
+  font-style: normal;
+}
+
+@media (max-width: 600px) {
+  .ritual {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .confession-scroll {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .poem {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .scroll-content h2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .recording-panel {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 601px) {
+  .ritual {
+    padding-top: 1rem;
+    padding-bottom: 0.8rem;
+  }
+
+  .page-heading {
+    margin-bottom: 0.8rem;
+  }
+
+  .confession-scroll {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+  }
+
+  .poem {
+    line-height: 1.6;
+  }
+
+  .recording-panel {
+    margin-top: 1.2rem;
+  }
+
+  .waveform-frame {
+    height: 6rem;
+  }
+
+  .record-button {
+    margin-top: 0.9rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .recording-status {
+    margin-top: 0.65rem;
+  }
+
+  .page-footer {
+    padding-top: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
