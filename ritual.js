@@ -3,8 +3,6 @@ const recordButtonLabel = document.querySelector("#record-button-label");
 const recordingStatusContent = document.querySelector("#recording-status-content");
 const waveform = document.querySelector("#waveform");
 const waveformContext = waveform.getContext("2d");
-const waveformFullScale = 10 ** (-1 / 20);
-const volumeThresholdDbfs = -35;
 const volumeWindowDuration = 0.05;
 const minimumVoicedDuration = 2;
 const minimumVoicedRatio = 0.15;
@@ -13,12 +11,19 @@ const detectionVisibleDuration = 1500;
 const detectionMessageDuration =
   detectionVisibleDuration + statusTransitionDuration * 2;
 
+// 我自己可能需要经常调试的变量：
+const waveformFullScale = 10 ** (-1 / 20);  // 波形图最大值
+const volumeThresholdDbfs = -35;  // 检测玩家音量大小的阈值
+const minimumRecordingDuration = 10;
+
 let mediaRecorder = null;
 let microphoneStream = null;
 let recordedChunks = [];
 let isRequestingMicrophone = false;
 let recordedWaveform = null;
 let statusTransitionTimer = null;
+let qualifyingRecordingCount = 0;
+let isUploadReady = false;
 
 function resizeWaveform() {
   const bounds = waveform.getBoundingClientRect();
@@ -154,6 +159,7 @@ function analyzeRecording(audioBuffer) {
   return {
     isLoudEnough:
       voicedDuration >= minimumVoicedDuration && voicedRatio >= minimumVoicedRatio,
+    duration: audioBuffer.duration,
     waveform: waveformPeaks
   };
 }
@@ -208,11 +214,22 @@ async function handleRecordingStopped() {
     await waitForDetectionMessage(detectionStartedAt);
 
     recordButton.disabled = false;
-    recordButtonLabel.textContent = "重新录音";
-    if (result.isLoudEnough) {
-      setStatus("录制完成，忏悔诗已录下。");
+    if (result.duration < minimumRecordingDuration) {
+      recordButtonLabel.textContent = "重新录音";
+      setStatus("你真的有认真读完完整的忏悔诗吗？", "请重试一次！");
+    } else if (!result.isLoudEnough) {
+      recordButtonLabel.textContent = "重新录音";
+      setStatus("你朗诵时的声音太小了。", "请再大声一点！");
     } else {
-      setStatus("检测到录音的音量过小。", "请再大声一点！");
+      qualifyingRecordingCount += 1;
+      if (qualifyingRecordingCount === 1) {
+        recordButtonLabel.textContent = "重新录音";
+        setStatus("你朗诵时的语气太平淡了。", "请再富有感情一点！");
+      } else {
+        isUploadReady = true;
+        recordButtonLabel.textContent = "上传录音";
+        setStatus("录音合格，请点击上传录音。");
+      }
     }
   } catch (error) {
     console.error("Could not analyze the recorded audio.", error);
@@ -287,7 +304,7 @@ async function startRecording() {
 }
 
 recordButton.addEventListener("click", () => {
-  if (isRequestingMicrophone) {
+  if (isRequestingMicrophone || isUploadReady) {
     return;
   }
 
