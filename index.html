@@ -80,13 +80,16 @@
     >
       <section id="validation-progress-view">
         <h2 id="validation-title">正在自动检测</h2>
-        <p>正在检测破译是否正确，请稍候。</p>
+        <p id="validation-progress-message" aria-live="polite"></p>
         <progress id="validation-progress" max="100" value="0">0%</progress>
       </section>
       <section id="validation-result-view" hidden>
         <h2 id="validation-result-title"></h2>
         <p id="validation-result-message"></p>
-        <button id="validation-result-action" type="button"></button>
+        <div class="validation-result-actions">
+          <button id="validation-result-previous" type="button" hidden>上一页</button>
+          <button id="validation-result-action" type="button"></button>
+        </div>
       </section>
     </dialog>
 

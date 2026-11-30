@@ -15,10 +15,12 @@ const validateButton = document.querySelector("#validate-button");
 const validationTooltip = document.querySelector("#validation-tooltip");
 const validationDialog = document.querySelector("#validation-dialog");
 const validationProgressView = document.querySelector("#validation-progress-view");
+const validationProgressMessage = document.querySelector("#validation-progress-message");
 const validationProgress = document.querySelector("#validation-progress");
 const validationResultView = document.querySelector("#validation-result-view");
 const validationResultTitle = document.querySelector("#validation-result-title");
 const validationResultMessage = document.querySelector("#validation-result-message");
+const validationResultPrevious = document.querySelector("#validation-result-previous");
 const validationResultAction = document.querySelector("#validation-result-action");
 const translationsStorageKey = "palandu-notebook-translations";
 const pages = [
@@ -79,6 +81,29 @@ let translations = Object.create(null);
 let statusTimeout;
 let validationTimeout = null;
 let validationFrame = null;
+let validationMessageInterval = null;
+let validationResultStep = "checking";
+let validationMessageIndex = 0;
+const validationMessages = [
+  "正在初始化校验程序……",
+  "正在调用符号匹配算法，对照相同符号在不同残页中的译法……",
+  "正在检查具有多种有效释义的符号，排查可能存在的释义歧义……",
+  "正在进行交叉校验，检查当前破译结果是否符合已确认的语言规律……",
+  "正在执行最终一致性检查……"
+];
+const validationStoryPageOne =
+  "终于，距离我们摧毁帕拉恩度的阴谋只有一步之遥了！\n" +
+  "此前，炼金术师们经历了漫长艰难的工作，终于探索出了世界净化反转仪式的大部分条件。\n" +
+  "然而，仪式的其中一项条件却难倒了我们：\n\n" +
+  "一千人饱含感情地朗诵忏悔诗，他们的声音需同时在仪式场地响起\n\n" +
+  "参与了反抗帕拉恩度计划的炼金术师，加起来一共只有不到二十人。更何况，就算真的凑齐了那么多人，我们也不可能偷偷地布置那么大的仪式场地。\n" +
+  "于是，我们想出了另辟蹊径的办法。那就是：\n" +
+  "以网络为媒介，向成千上万的人发出我们的呼唤！";
+const validationStoryPageTwo =
+  "纵然这些陌生人们身处世界不同的地方，离仪式场地十分遥远，\n" +
+  "但我们却可以通过收集大家念诵忏悔诗的录音，并在仪式场地同时播放，来完成反转仪式，守护这个世界！\n" +
+  "在初代炼金术师所处的那个年代，要完成这样的大型仪式是极其困难的，当他在笔记上亲笔写下那首忏悔诗时，一定不会想到，在千百年后，会有人通过这样的方式完成仪式。\n" +
+  "陌生人，请继续吧！凝聚的力量，连时光都能超越！\n";
 
 function showStatus(message, persistent = false) {
   statusMessage.textContent = message;
@@ -316,16 +341,51 @@ helpToggle.addEventListener("click", () => {
 function showValidationResult(incorrectSymbols) {
   validationProgressView.hidden = true;
   validationResultView.hidden = false;
+  validationDialog.classList.remove("is-checking");
+  validationResultMessage.classList.remove("is-story-page");
 
   if (incorrectSymbols.length === 0) {
-    validationResultTitle.textContent = "破译完全正确！";
+    validationResultStep = "correct";
+    validationResultTitle.hidden = true;
+    validationDialog.setAttribute("aria-labelledby", "validation-result-message");
+    validationResultPrevious.hidden = true;
     validationResultMessage.textContent = "所有符号都已正确破译。";
     validationResultAction.textContent = "继续";
   } else {
+    validationResultStep = "incorrect";
+    validationResultTitle.hidden = false;
+    validationResultPrevious.hidden = true;
+    validationDialog.setAttribute("aria-labelledby", "validation-result-title");
     validationResultTitle.textContent = "破译有错误";
     validationResultMessage.textContent = "请修改译文后重新验证。";
     validationResultAction.textContent = "返回修改";
   }
+}
+
+function showValidationStoryPageOne() {
+  validationResultStep = "story-one";
+  validationResultTitle.hidden = true;
+  validationDialog.setAttribute("aria-labelledby", "validation-result-message");
+  validationResultMessage.classList.add("is-story-page");
+  validationResultMessage.textContent = validationStoryPageOne;
+  validationResultPrevious.hidden = true;
+  validationResultAction.textContent = "下一页";
+}
+
+function showValidationStoryPageTwo() {
+  validationResultStep = "story-two";
+  validationResultTitle.hidden = true;
+  validationDialog.setAttribute("aria-labelledby", "validation-result-message");
+  validationResultMessage.classList.add("is-story-page");
+  validationResultMessage.replaceChildren(
+    document.createTextNode(`${validationStoryPageTwo}\n`)
+  );
+  const closingLine = document.createElement("span");
+  closingLine.className = "validation-story-closing";
+  closingLine.textContent = "希 望 长 存\n";
+  validationResultMessage.append(closingLine);
+  validationResultPrevious.hidden = false;
+  validationResultAction.textContent = "前往念诵忏悔诗";
 }
 
 function clearValidationProgress() {
@@ -336,6 +396,10 @@ function clearValidationProgress() {
   if (validationFrame !== null) {
     window.cancelAnimationFrame(validationFrame);
     validationFrame = null;
+  }
+  if (validationMessageInterval !== null) {
+    window.clearInterval(validationMessageInterval);
+    validationMessageInterval = null;
   }
 }
 
@@ -364,12 +428,26 @@ validateButton.addEventListener("click", () => {
   validationProgress.value = 0;
   validationProgressView.hidden = false;
   validationResultView.hidden = true;
+  validationDialog.classList.add("is-checking");
+  validationDialog.setAttribute("aria-labelledby", "validation-title");
+  validationResultStep = "checking";
+  validationMessageIndex = 0;
+  validationProgressMessage.textContent = validationMessages[validationMessageIndex];
   validationDialog.showModal();
 
   const startTime = window.performance.now();
   validationFrame = window.requestAnimationFrame(() => {
     updateValidationProgress(startTime);
   });
+  validationMessageInterval = window.setInterval(() => {
+    if (validationMessageIndex >= validationMessages.length - 1) {
+      window.clearInterval(validationMessageInterval);
+      validationMessageInterval = null;
+      return;
+    }
+    validationMessageIndex += 1;
+    validationProgressMessage.textContent = validationMessages[validationMessageIndex];
+  }, 500);
   validationTimeout = window.setTimeout(() => {
     clearValidationProgress();
     validationProgress.value = 100;
@@ -378,7 +456,25 @@ validateButton.addEventListener("click", () => {
 });
 
 validationResultAction.addEventListener("click", () => {
+  if (validationResultStep === "correct") {
+    showValidationStoryPageOne();
+    return;
+  }
+  if (validationResultStep === "story-one") {
+    showValidationStoryPageTwo();
+    return;
+  }
+  if (validationResultStep === "story-two") {
+    window.location.href = "ritual.html";
+    return;
+  }
   validationDialog.close();
+});
+
+validationResultPrevious.addEventListener("click", () => {
+  if (validationResultStep === "story-two") {
+    showValidationStoryPageOne();
+  }
 });
 
 validationDialog.addEventListener("close", clearValidationProgress);

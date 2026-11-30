@@ -416,7 +416,10 @@ body {
 }
 
 .validation-dialog {
-  width: min(28rem, calc(100vw - 2rem));
+  width: max-content;
+  max-width: min(34rem, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: calc(100vh - 2rem);
   padding: 1.5rem;
   border: 1px solid #8a6236;
   border-radius: 0.4rem;
@@ -425,6 +428,38 @@ body {
   box-shadow: 0 1rem 3rem #0008;
   font: 1rem/1.5 system-ui, sans-serif;
   text-align: center;
+}
+
+.validation-dialog.is-checking {
+  width: min(52rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  height: 15rem;
+}
+
+#validation-progress-view {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#validation-progress-view[hidden],
+#validation-result-title[hidden] {
+  display: none;
+}
+
+#validation-progress-message {
+  width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+#validation-result-message {
+  white-space: pre-line;
+}
+
+#validation-result-message.is-story-page {
+  text-align: left;
 }
 
 .validation-dialog::backdrop {
@@ -455,6 +490,21 @@ body {
   color: #fffaf1;
   font: inherit;
   cursor: pointer;
+}
+
+.validation-result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.validation-result-actions [hidden] {
+  display: none;
+}
+
+.validation-story-closing {
+  display: block;
+  text-align: center;
 }
 
 .validation-dialog [hidden] {
