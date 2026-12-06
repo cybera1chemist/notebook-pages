@@ -10,6 +10,7 @@
   const whiteout = document.querySelector(".ritual-whiteout");
   const finale = document.querySelector(".ritual-finale");
   const announcement = document.querySelector("#ritual-announcement");
+  const completionStorageKey = "arg-game:fake-ending-completed";
   const particleCount = 2400;
   const particles = [];
   let width = 0;
@@ -305,9 +306,16 @@
     canvas.classList.add("is-white");
     finale.classList.add("is-first-visible");
     finale.querySelector(".ritual-finale__first").removeAttribute("aria-hidden");
+    try {
+      window.localStorage.setItem(completionStorageKey, "true");
+    } catch (error) {
+      console.error("Could not save the fake-ending completion state.", error);
+      announcement.textContent = "通关状态保存失败，请检查浏览器存储设置。";
+    }
     await wait(3000);
     finale.classList.add("is-second-visible");
-    finale.querySelector(".ritual-finale__second").removeAttribute("aria-hidden");
+    const secondFinaleLine = finale.querySelector(".ritual-finale__second");
+    secondFinaleLine.removeAttribute("aria-hidden");
     orb.remove();
     progress.remove();
   }
